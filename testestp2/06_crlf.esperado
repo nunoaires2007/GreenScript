@@ -1,0 +1,8 @@
+2 LIGAR LIGAR
+2 ABRE_PAR (
+2 ID_ESTUFA EST-AA01
+2 FECHA_PAR )
+2 PONTO_VIRG ;
+Erro lexical na linha 4: '012' (sequência inválida)
+5 PARAR PARAR
+Tokens: 6 | Erros lexicais: 1

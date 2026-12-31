@@ -1,0 +1,33 @@
+1 INTEIRO 1
+1 MENOR <
+1 INTEIRO 2
+1 MENOR_IGUAL <=
+1 INTEIRO 3
+1 MAIOR >
+1 INTEIRO 4
+1 MAIOR_IGUAL >=
+1 INTEIRO 5
+1 IGUAL_IGUAL ==
+1 INTEIRO 6
+1 DIFERENTE !=
+1 INTEIRO 7
+2 INTEIRO 1
+2 MAIS +
+2 INTEIRO 2
+2 VEZES *
+2 INTEIRO 3
+2 MENOS -
+2 INTEIRO 4
+3 MENOR_IGUAL <=
+Erro lexical na linha 3: '=' (carácter não reconhecido)
+Erro lexical na linha 4: '=' (carácter não reconhecido)
+Erro lexical na linha 4: '!' (carácter não reconhecido)
+5 IGUAL_IGUAL ==
+Erro lexical na linha 5: '=' (carácter não reconhecido)
+6 ABRE_CHAVETA {
+6 FECHA_CHAVETA }
+6 ABRE_PAR (
+6 FECHA_PAR )
+6 VIRGULA ,
+6 PONTO_VIRG ;
+Tokens: 28 | Erros lexicais: 4

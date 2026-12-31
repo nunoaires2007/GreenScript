@@ -1,0 +1,12 @@
+Erro lexical na linha 1: '@' (carácter não reconhecido)
+Erro lexical na linha 1: '@' (carácter não reconhecido)
+2 INTEIRO 3
+Erro lexical na linha 2: '.' (carácter não reconhecido)
+2 INTEIRO 5
+3 LIGAR LIGAR
+Erro lexical na linha 3: 'Ç' (carácter não reconhecido)
+Erro lexical na linha 4: '€' (carácter não reconhecido)
+Erro lexical na linha 4: 'ç' (carácter não reconhecido)
+Erro lexical na linha 4: '/' (carácter não reconhecido)
+Erro lexical na linha 4: '&' (carácter não reconhecido)
+Tokens: 3 | Erros lexicais: 8

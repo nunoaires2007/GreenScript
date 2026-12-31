@@ -1,0 +1,14 @@
+1 ID_ESTUFA EST-AA01
+Erro lexical na linha 2: 'EST-AA001' (identificador de estufa malformado)
+Erro lexical na linha 3: 'EST-A101' (identificador de estufa malformado)
+Erro lexical na linha 4: 'EST-aa01' (identificador de estufa malformado)
+Erro lexical na linha 5: 'EST-' (identificador de estufa malformado)
+Erro lexical na linha 6: 'EST-AA01_X' (identificador de estufa malformado)
+7 ID_ESTUFA EST-AA01
+7 MAIS +
+7 INTEIRO 2
+Erro lexical na linha 8: 'EST' (sequência inválida)
+Erro lexical na linha 9: 'est' (sequência inválida)
+9 MENOS -
+Erro lexical na linha 9: 'aa01' (sequência inválida)
+Tokens: 5 | Erros lexicais: 8

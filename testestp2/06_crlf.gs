@@ -1,0 +1,5 @@
+# linha 1
+LIGAR(EST-AA01);
+
+012
+PARAR
