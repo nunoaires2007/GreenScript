@@ -1,17 +1,28 @@
 /*
  * GreenScript - programa principal (TP2).
- * Uso: ./greenscript <ficheiro.gs>
+ * Uso: ./greenscript [-e] <ficheiro.gs>
+ *   -e  mostra cada expressão com parênteses explícitos
  * Código de saída: 0 = válido, 1 = inválido, 2 = erro de utilização.
  */
 #include <stdio.h>
+#include <string.h>
 #include "greenscript.h"
+
+extern int mostrar_expressoes;    /* definida no parser.y */
 
 int main(int argc, char *argv[])
 {
     int resultado;
 
+    /* Com -e, avança um argumento: argv[1] passa a ser o ficheiro. */
+    if (argc == 3 && strcmp(argv[1], "-e") == 0) {
+        mostrar_expressoes = 1;
+        argc--;
+        argv++;
+    }
+
     if (argc != 2) {
-        fprintf(stderr, "Uso: %s <ficheiro.gs>\n", argv[0]);
+        fprintf(stderr, "Uso: %s [-e] <ficheiro.gs>\n", argv[0]);
         return 2;
     }
 
