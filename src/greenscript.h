@@ -1,11 +1,18 @@
 #ifndef GREENSCRIPT_H
 #define GREENSCRIPT_H
 
-/* Contadores globais definidos em scanner.l */
-extern int total_tokens;
-extern int total_erros;
+#include <stdio.h>
 
-/* Analisa o ficheiro indicado; devolve 0 em sucesso, -1 se nao abrir. */
-int analisa_ficheiro(const char *caminho);
+/* Definidos pelo FLEX (scanner.l) */
+extern FILE *yyin;             /* ficheiro a analisar                   */
+extern int   yylineno;         /* linha atual, começa em 1              */
+extern char *yytext;           /* lexema do último token lido           */
+extern int   erros_lexicos;
+int yylex(void);               /* devolve o próximo token; 0 no fim     */
+
+/* Definidos pelo BISON (parser.y) */
+extern int   erros_sintaticos;
+int  yyparse(void);            /* devolve 0 se aceitou todo o ficheiro  */
+void yyerror(const char *mensagem);
 
 #endif

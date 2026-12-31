@@ -1,111 +1,101 @@
 /*
- * GreenScript - especificacao FLEX do analisador lexical (TP1).
+ * GreenScript - Analisador lexical (TP2 Compiladores, UTAD)
+ * Adaptado do scanner.l do TP1. As alterações estão marcadas com "TP2:".
  *
- * Cada token e escrito numa linha: <linha> <CATEGORIA> <lexema>
- * Cada erro e escrito como:      Erro lexical na linha <n>: <motivo> '<lexema>'
+ * O FLEX escolhe sempre o MAIOR lexema; em caso de empate, a regra
+ * escrita primeiro. Por isso as regras específicas vêm ANTES das regras
+ * de erro (CAND_ESTUFA e CANDIDATO): se a sequência for válida, há empate
+ * e ganha a específica; se não for, a de erro é maior e dá UM único erro.
+ *
+ * Cada token é devolvido ao parser com return. Os separadores e os
+ * comentários não têm return, por isso o parser nunca os vê.
  */
-
 %option noyywrap nounput noinput
 %option yylineno
-%option 8bit
 
 %{
 #include <stdio.h>
 #include "greenscript.h"
+#include "parser.tab.h"    /* TP2: códigos dos tokens, gerados pelo BISON */
 
-int total_tokens = 0;
-int total_erros  = 0;
+int erros_lexicos = 0;
 
-/* Escreve um token reconhecido. */
-static void token(const char *categoria)
-{
-    printf("%d %-11s %s\n", yylineno, categoria, yytext);
-    total_tokens++;
-}
-
-/* Escreve um diagnostico e continua a analise. */
-static void erro(const char *motivo)
-{
-    printf("Erro lexical na linha %d: %s '%s'\n", yylineno, motivo, yytext);
-    total_erros++;
-}
+/* Mostra e conta um erro lexical; devolve sempre ERRO_LEXICO. */
+static int erro(const char *motivo);
 %}
 
+/* ---------- Definições ---------- */
 DIGITO      [0-9]
-MAIUSCULA   [A-Z]
-ID_ESTUFA   "EST-"{MAIUSCULA}{2}{DIGITO}{2}
-INTEIRO     "0"|[1-9]{DIGITO}*
-CANDIDATO   [A-Za-z0-9_-]+
-UTF8        [\xC2-\xF4][\x80-\xBF]{1,3}
+MAIUSC      [A-Z]
+/* Inteiro: 0 ou 1-9 seguido de algarismos (sem sinal, ponto, zeros à esq.) */
+INTEIRO     0|[1-9][0-9]*
+/* Estufa: EST- + 2 maiúsculas + exatamente 2 algarismos */
+ID_ESTUFA   EST-{MAIUSC}{MAIUSC}{DIGITO}{DIGITO}
+/* TP2: candidato a estufa: EST- + sequência máxima de letras, algarismos e _ */
+CAND_ESTUFA EST-[A-Za-z0-9_]*
+/* TP2: restantes candidatos: o hífen saiu desta lista (é o operador MENOS) */
+CANDIDATO   [A-Za-z0-9_]+
+/* TP2: um carácter UTF-8 não ASCII (ç, €, ...) ocupa 2 a 4 bytes */
+UTF8        [\xC2-\xDF][\x80-\xBF]|[\xE0-\xEF][\x80-\xBF]{2}|[\xF0-\xF4][\x80-\xBF]{3}
 
 %%
 
- /* Separadores e comentarios: ignorados */
-[ \t\r\n]+          { /* CRLF: o \r e ignorado, so o \n conta a linha */ }
-"#".*               { /* comentario ate ao fim da linha ou do ficheiro */ }
+ /* ---------- Separadores e comentários (ignorados) ---------- */
+\r?\n                   { /* LF e CRLF = uma mudança de linha; o FLEX atualiza yylineno */ }
+[ \t\r]+                { /* espaços, tabulações, CR isolado */ }
+#[^\n]*                 { /* comentário: até ao fim da linha (qualquer UTF-8) */ }
 
- /* Palavras reservadas */
-"LIGAR"             { token("LIGAR"); }
-"DESLIGAR"          { token("DESLIGAR"); }
-"ABRIR"             { token("ABRIR"); }
-"FECHAR"            { token("FECHAR"); }
-"AQUECER"           { token("AQUECER"); }
-"PARAR"             { token("PARAR"); }
-"REGAR"             { token("REGAR"); }
-"ESPERAR"           { token("ESPERAR"); }
-"SE"                { token("SE"); }
-"SENAO"             { token("SENAO"); }
-"HUMIDADE"          { token("HUMIDADE"); }
-"REPETIR"           { token("REPETIR"); }
+ /* ---------- Palavras reservadas (antes do candidato genérico) ---------- */
+PROGRAMA                { return PROGRAMA; }   /* TP2 */
+LIGAR                   { return LIGAR; }
+DESLIGAR                { return DESLIGAR; }
+ABRIR                   { return ABRIR; }
+FECHAR                  { return FECHAR; }
+AQUECER                 { return AQUECER; }
+PARAR                   { return PARAR; }
+REGAR                   { return REGAR; }
+ESPERAR                 { return ESPERAR; }
+SE                      { return SE; }
+SENAO                   { return SENAO; }
+HUMIDADE                { return HUMIDADE; }
+REPETIR                 { return REPETIR; }
 
-{ID_ESTUFA}         { token("ID_ESTUFA"); }
-{INTEIRO}           { token("INTEIRO"); }
+ /* ---------- Identificador de estufa e inteiro ---------- */
+{ID_ESTUFA}             { return ID_ESTUFA; }
+{INTEIRO}               { return INTEIRO; }
 
- /*
-  * Qualquer sequencia maxima de letras, algarismos, '-' ou '_' que nao
-  * corresponda integralmente a uma das regras anteriores. Pelo
-  * reconhecimento mais longo, LIGARX, 012 ou EST-AA001 sao apanhados aqui
-  * por inteiro (um unico erro, sem tokens parciais).
-  */
-{CANDIDATO}         { erro("sequencia invalida"); }
+ /* ---------- Delimitadores ---------- */
+"("                     { return ABRE_PAR; }
+")"                     { return FECHA_PAR; }
+"{"                     { return ABRE_CHAVETA; }
+"}"                     { return FECHA_CHAVETA; }
+","                     { return VIRGULA; }
+";"                     { return PONTO_VIRG; }
 
- /* Operadores relacionais (os de dois caracteres tem prioridade) */
-"<="                { token("MENOR_IGUAL"); }
-">="                { token("MAIOR_IGUAL"); }
-"=="                { token("IGUAL"); }
-"!="                { token("DIFERENTE"); }
-"<"                 { token("MENOR"); }
-">"                 { token("MAIOR"); }
+ /* ---------- Operadores relacionais (reconhecimento mais longo) ---------- */
+"<="                    { return MENOR_IGUAL; }
+">="                    { return MAIOR_IGUAL; }
+"=="                    { return IGUAL_IGUAL; }
+"!="                    { return DIFERENTE; }
+"<"                     { return MENOR; }
+">"                     { return MAIOR; }
 
- /* Delimitadores */
-"("                 { token("ABRE_PAR"); }
-")"                 { token("FECHA_PAR"); }
-"{"                 { token("ABRE_CHAV"); }
-"}"                 { token("FECHA_CHAV"); }
-","                 { token("VIRGULA"); }
-";"                 { token("PONTO_VIRG"); }
+ /* ---------- TP2: operadores aritméticos ---------- */
+"+"                     { return MAIS; }
+"-"                     { return MENOS; }
+"*"                     { return VEZES; }
 
- /* Caracter nao reconhecido (inclui = e ! isolados, + e *) */
-{UTF8}              { erro("caracter nao reconhecido"); }
-.                   { erro("caracter nao reconhecido"); }
+ /* ---------- Erros lexicais ---------- */
+{CAND_ESTUFA}           { return erro("identificador de estufa malformado"); } /* EST-AA001, EST-A101 */
+{CANDIDATO}             { return erro("sequência inválida"); }        /* LIGARX, ligar, 012, 12abc */
+{UTF8}                  { return erro("carácter não reconhecido"); }  /* um erro por carácter */
+.                       { return erro("carácter não reconhecido"); }  /* = ! @ ... */
 
 %%
 
-int analisa_ficheiro(const char *caminho)
+static int erro(const char *motivo)
 {
-    FILE *f = fopen(caminho, "rb");
-    if (f == NULL) {
-        fprintf(stderr, "Erro: nao foi possivel abrir '%s'\n", caminho);
-        return -1;
-    }
-
-    yyin = f;
-    yylineno = 1;
-    total_tokens = 0;
-    total_erros = 0;
-
-    yylex();
-
-    fclose(f);
-    return 0;
+    printf("Erro lexical na linha %d: '%s' (%s)\n", yylineno, yytext, motivo);
+    erros_lexicos++;
+    return ERRO_LEXICO;
 }
