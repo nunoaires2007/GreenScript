@@ -16,23 +16,24 @@ int erros_sintaticos = 0;
 /* Opção -e: o main.c põe esta variável a 1 para mostrar as expressões. */
 int mostrar_expressoes = 0;
 
-static char *copiar(const char *texto);
 static char *binaria(char *esq, char op, char *dir);
 static void  mostrar(const char *expressao);
 %}
 
-/* O valor de uma expressão é o seu texto com parênteses explícitos. */
+/* O valor de um inteiro é o seu texto (vem do léxico, em yylval).
+ * O valor de uma expressão é o seu texto com parênteses explícitos. */
 %union {
     char *texto;
 }
 %type <texto> expr termo fator
 
-/* Liberta os textos que ficarem na pilha quando há um erro. */
+/* Liberta os textos que o parser descarta quando há um erro. */
 %destructor { free($$); } <texto>
 
 %token PROGRAMA LIGAR DESLIGAR ABRIR FECHAR AQUECER PARAR REGAR ESPERAR
 %token SE SENAO HUMIDADE REPETIR
-%token ID_ESTUFA INTEIRO
+%token ID_ESTUFA
+%token <texto> INTEIRO
 %token ABRE_PAR FECHA_PAR ABRE_CHAVETA FECHA_CHAVETA VIRGULA PONTO_VIRG
 %token MENOR MENOR_IGUAL MAIOR MAIOR_IGUAL IGUAL_IGUAL DIFERENTE
 %token MAIS MENOS VEZES
@@ -97,7 +98,8 @@ condicional
     ;
 
 condicao
-    : HUMIDADE ABRE_PAR INTEIRO FECHA_PAR op_rel expr  { mostrar($6); free($6); }
+    : HUMIDADE ABRE_PAR INTEIRO FECHA_PAR op_rel expr  { free($3);
+                                                         mostrar($6); free($6); }
     ;
 
 op_rel
@@ -111,18 +113,16 @@ op_rel
 expr
     : expr MAIS termo           { $$ = binaria($1, '+', $3); }
     | expr MENOS termo          { $$ = binaria($1, '-', $3); }
-    | termo
+    | termo                     { $$ = $1; }
     ;
 
 termo
     : termo VEZES fator         { $$ = binaria($1, '*', $3); }
-    | fator
+    | fator                     { $$ = $1; }
     ;
 
-/* Depois de INTEIRO só há uma redução possível, por isso o BISON reduz sem
- * pedir outro token e o yytext ainda é o lexema deste inteiro. */
 fator
-    : INTEIRO                   { $$ = copiar(yytext); }
+    : INTEIRO                   { $$ = $1; }
     | ABRE_PAR expr FECHA_PAR   { $$ = $2; }
     ;
 
@@ -132,15 +132,6 @@ static void sem_memoria(void)
 {
     fprintf(stderr, "Memória insuficiente\n");
     exit(2);
-}
-
-static char *copiar(const char *texto)
-{
-    char *copia = strdup(texto);
-
-    if (copia == NULL)
-        sem_memoria();
-    return copia;
 }
 
 /* Constrói "(esq op dir)" e liberta os dois operandos. */

@@ -15,6 +15,8 @@
 
 %{
 #include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
 #include "greenscript.h"
 #include "parser.tab.h"    /* TP2: códigos dos tokens, gerados pelo BISON */
 
@@ -62,7 +64,13 @@ REPETIR                 { return REPETIR; }
 
  /* ---------- Identificador de estufa e inteiro ---------- */
 {ID_ESTUFA}             { return ID_ESTUFA; }
-{INTEIRO}               { return INTEIRO; }
+{INTEIRO}               { /* TP2: o parser recebe o texto do inteiro em yylval e liberta-o */
+                          yylval.texto = strdup(yytext);
+                          if (yylval.texto == NULL) {
+                              fprintf(stderr, "Memória insuficiente\n");
+                              exit(2);
+                          }
+                          return INTEIRO; }
 
  /* ---------- Delimitadores ---------- */
 "("                     { return ABRE_PAR; }

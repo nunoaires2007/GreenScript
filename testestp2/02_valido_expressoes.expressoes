@@ -1,0 +1,13 @@
+Expressão na linha 5: 24
+Expressão na linha 6: (10-2)
+Expressão na linha 7: ((8-3)-1)
+Expressão na linha 8: (2+(3*4))
+Expressão na linha 9: ((2*3)+4)
+Expressão na linha 10: ((2+3)*4)
+Expressão na linha 11: (8-(3-1))
+Expressão na linha 12: ((2*3)*4)
+Expressão na linha 13: ((10-(2*3))-1)
+Expressão na linha 14: 7
+Expressão na linha 15: (1+1)
+Expressão na linha 15: (5*3)
+Análise concluída: ficheiro lexical e sintaticamente válido

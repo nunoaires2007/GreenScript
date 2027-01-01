@@ -1,0 +1,9 @@
+Erro lexical na linha 3: 'EST-AA001' (identificador de estufa malformado)
+Erro lexical na linha 4: 'EST-ab01' (identificador de estufa malformado)
+Erro lexical na linha 5: '012' (sequência inválida)
+Erro lexical na linha 6: '007' (sequência inválida)
+Erro lexical na linha 7: '12abc' (sequência inválida)
+Erro lexical na linha 8: 'LIGARX' (sequência inválida)
+Erro lexical na linha 9: 'ligar' (sequência inválida)
+Erro lexical na linha 9: 'EST-A101' (identificador de estufa malformado)
+Ficheiro inválido
